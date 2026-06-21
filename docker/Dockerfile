@@ -58,7 +58,7 @@ RUN wget https://update.flipperzero.one/builds/misc/linuxdeploy-x86_64-29092022.
 RUN wget https://update.flipperzero.one/builds/misc/linuxdeploy-plugin-qt-x86_64-29092022.AppImage \
     -O /usr/bin/linuxdeploy-plugin-qt && chmod +x /usr/bin/linuxdeploy-plugin-qt
 
-RUN git config --global --replace-all safe.directory '*'
+RUN git config --global --replace-all safe.directory /project
 
 ENV QT_BASE_DIR=/opt/qt6.4-static
 
