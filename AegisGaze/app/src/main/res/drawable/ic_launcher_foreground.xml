@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Shield body -->
+    <path
+        android:fillColor="#00E676"
+        android:pathData="M54,24 L30,34 L30,52 C30,68 40,82 54,86 C68,82 78,68 78,52 L78,34 Z"/>
+
+    <!-- Eye symbol -->
+    <path
+        android:fillColor="#0F0F23"
+        android:pathData="M54,45 C47,45 41,49 39,54 C41,59 47,63 54,63 C61,63 67,59 69,54 C67,49 61,45 54,45 Z"/>
+    <path
+        android:fillColor="#00E676"
+        android:pathData="M54,48 A6,6 0,1,1 54,60 A6,6 0,1,1 54,48 Z"/>
+    <path
+        android:fillColor="#0F0F23"
+        android:pathData="M54,51 A3,3 0,1,1 54,57 A3,3 0,1,1 54,51 Z"/>
+</vector>
