@@ -1,12 +1,8 @@
 #include "factoryresetoperation.h"
 
-#include <QTimer>
-
 #include "flipperzero/devicestate.h"
 #include "flipperzero/utilityinterface.h"
 #include "flipperzero/utility/factoryresetutiloperation.h"
-
-static constexpr qint64 MINIMUM_OPERATION_TIME_MS = 2000;
 
 using namespace Flipper;
 using namespace Zero;
@@ -29,7 +25,7 @@ void FactoryResetOperation::nextStateLogic()
 
     } else if(operationState() == FactoryResetOperation::ResettingDevice) {
         setOperationState(FactoryResetOperation::Waiting);
-        wait();
+        waitMinimumOperationTime();
 
     } else if(operationState() == FactoryResetOperation::Waiting) {
         finish();
@@ -38,13 +34,7 @@ void FactoryResetOperation::nextStateLogic()
 
 void FactoryResetOperation::resetDevice()
 {
-    m_elapsed.start();
+    startMinimumOperationTimer();
     registerSubOperation(m_utility->factoryReset());
-}
-
-void FactoryResetOperation::wait()
-{
-    const auto delay = qMax<qint64>(MINIMUM_OPERATION_TIME_MS - m_elapsed.elapsed(), 0);
-    QTimer::singleShot(delay, this, &FactoryResetOperation::advanceOperationState);
 }
 

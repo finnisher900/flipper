@@ -3,7 +3,6 @@
 #include "abstracttopleveloperation.h"
 
 #include <QUrl>
-#include <QElapsedTimer>
 
 namespace Flipper {
 namespace Zero {
@@ -28,13 +27,11 @@ private slots:
 
 private:
     void saveBackup();
-    void wait();
 
     void onSubOperationError(AbstractOperation *operation) override;
 
     UtilityInterface *m_utility;
     QUrl m_backupUrl;
-    QElapsedTimer m_elapsed;
 };
 
 }

@@ -1,16 +1,11 @@
 #pragma once
 
-#include "abstracttopleveloperation.h"
-#include "flipperupdates.h"
+#include "abstractfirmwareoperation.h"
 
 namespace Flipper {
 namespace Zero {
 
-class FirmwareHelper;
-class UtilityInterface;
-class RecoveryInterface;
-
-class FullRepairOperation : public AbstractTopLevelOperation
+class FullRepairOperation : public AbstractFirmwareOperation
 {
     Q_OBJECT
 
@@ -33,24 +28,8 @@ private slots:
     void nextStateLogic() override;
 
 private:
-    void fetchFirmware();
-    void setBootMode();
-    void downloadRadioFirmware();
-    void downloadFirmware();
-    void correctOptionBytes();
-    void downloadAssets();
-    void provisionRegion();
-    void restartDevice();
-
     void onSubOperationError(AbstractOperation *operation) override;
-
-    RecoveryInterface *m_recovery;
-    UtilityInterface *m_utility;
-    FirmwareHelper *m_helper;
-
-    Updates::VersionInfo m_versionInfo;
 };
 
 }
 }
-

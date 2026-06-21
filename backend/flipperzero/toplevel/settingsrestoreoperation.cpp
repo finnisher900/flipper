@@ -1,7 +1,5 @@
 #include "settingsrestoreoperation.h"
 
-#include <QTimer>
-
 #include "flipperzero/devicestate.h"
 
 #include "flipperzero/utilityinterface.h"
@@ -10,8 +8,6 @@
 
 using namespace Flipper;
 using namespace Zero;
-
-static constexpr qint64 MINIMUM_OPERATION_TIME_MS = 2000;
 
 SettingsRestoreOperation::SettingsRestoreOperation(UtilityInterface *utility, DeviceState *state, const QUrl &backupUrl, QObject *parent):
     AbstractTopLevelOperation(state, parent),
@@ -32,7 +28,7 @@ void SettingsRestoreOperation::nextStateLogic()
 
     } else if(operationState() == SettingsRestoreOperation::RestoringBackup) {
         setOperationState(SettingsRestoreOperation::Waiting);
-        wait();
+        waitMinimumOperationTime();
 
     } else if(operationState() == SettingsRestoreOperation::Waiting) {
         setOperationState(SettingsRestoreOperation::RestartingDevice);
@@ -45,14 +41,8 @@ void SettingsRestoreOperation::nextStateLogic()
 
 void SettingsRestoreOperation::restoreBackup()
 {
-    m_elapsed.start();
+    startMinimumOperationTimer();
     registerSubOperation(m_utility->restoreInternalStorage(m_backupUrl));
-}
-
-void SettingsRestoreOperation::wait()
-{
-    const auto delay = qMax<qint64>(MINIMUM_OPERATION_TIME_MS - m_elapsed.elapsed(), 0);
-    QTimer::singleShot(delay, this, &SettingsRestoreOperation::advanceOperationState);
 }
 
 void SettingsRestoreOperation::restartDevice()
