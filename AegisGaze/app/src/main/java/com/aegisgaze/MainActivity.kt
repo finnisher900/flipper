@@ -16,8 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -59,17 +58,11 @@ class MainActivity : ComponentActivity() {
         val cameraPermissionState = rememberPermissionState(android.Manifest.permission.CAMERA)
 
         if (cameraPermissionState.status.isGranted) {
-            // Start camera analysis when permission is granted
-            startBiometricGuard()
+            LaunchedEffect(Unit) {
+                startBiometricGuard()
+            }
 
-            val messages by viewModel.messages.collectAsState()
-
-            AegisGazeApp(
-                isSystemSafe = viewModel.isSystemSafe,
-                securityState = viewModel.securityState,
-                messages = messages,
-                onSendMessage = { viewModel.sendMessage(it) }
-            )
+            AegisGazeApp(viewModel = viewModel)
         } else {
             PermissionRequestScreen(
                 onRequestPermission = { cameraPermissionState.launchPermissionRequest() }
