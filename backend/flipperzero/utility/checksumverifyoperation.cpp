@@ -140,6 +140,7 @@ const QByteArray ChecksumVerifyOperation::calculateMd5Sum(const QFileInfo &fileI
     QFile file(fileInfo.absoluteFilePath());
 
     if(!file.open(QIODevice::ReadOnly)) {
+        qCWarning(CATEGORY_DEBUG) << "Failed to open file for checksum calculation:" << fileInfo.absoluteFilePath() << file.errorString();
         return QByteArray();
     }
 

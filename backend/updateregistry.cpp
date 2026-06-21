@@ -75,6 +75,10 @@ void UpdateRegistry::fillFromJson(const QByteArray &text)
 
     } catch(std::runtime_error &e) {
         qCCritical(CATEGORY_UPDATES) << "Failed to parse update information:" << e.what();
+
+        beginRemoveRows(QModelIndex(), 0, m_channels.size() - 1);
+        m_channels.clear();
+        endRemoveRows();
     }
 }
 

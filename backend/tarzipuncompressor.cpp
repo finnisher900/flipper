@@ -38,7 +38,10 @@ void TarZipUncompressor::extractFiles()
         if(absolutePath.isEmpty()) {
             continue;
         } else if(fileInfo.type == FileNode::Type::Directory) {
-            m_targetDir.mkpath(absolutePath);
+            if(!m_targetDir.mkpath(absolutePath)) {
+                setError(BackendError::DiskError, QStringLiteral("Failed to create directory: %1").arg(absolutePath));
+                break;
+            }
         } else if(!extractFile(absolutePath, m_targetDir.absoluteFilePath(absolutePath))) {
             break;
         }

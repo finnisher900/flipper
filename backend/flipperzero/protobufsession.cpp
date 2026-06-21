@@ -288,7 +288,10 @@ void ProtobufSession::onSerialPortReadyRead()
     } else if(!m_loader->isLoaded()) {
         // For some weird reason the plugin can be unloaded by connecting
         // multiple devices (although the docs say it shouldn't)
-        loadProtobufPlugin();
+        if(!loadProtobufPlugin()) {
+            qCCritical(LOG_SESSION) << "Failed to reload protobuf plugin during data reception";
+            return;
+        }
 #endif
     }
 
@@ -300,6 +303,13 @@ void ProtobufSession::onSerialPortReadyRead()
     }
 
     auto *mainResponse = qobject_cast<MainResponseInterface*>(response);
+
+    if(!mainResponse) {
+        qCWarning(LOG_SESSION) << "Failed to cast response to MainResponseInterface";
+        response->deleteLater();
+        return;
+    }
+
     m_receivedData.remove(0, (int)mainResponse->encodedSize());
 
     if(m_currentOperation && mainResponse->id() == m_currentOperation->id()) {
@@ -325,11 +335,16 @@ void ProtobufSession::onSerialPortBytesWriten(qint64 nbytes)
 
 void ProtobufSession::onSerialPortErrorOccured()
 {
-    qCInfo(LOG_SESSION) << "Serial connection was lost.";
+    const auto errorStr = m_serialPort ? m_serialPort->errorString() : QStringLiteral("Unknown");
+    qCWarning(LOG_SESSION).noquote() << "Serial connection error:" << errorStr;
 
     disconnect(m_serialPort, &QSerialPort::readyRead, this, &ProtobufSession::onSerialPortReadyRead);
     disconnect(m_serialPort, &QSerialPort::bytesWritten, this, &ProtobufSession::onSerialPortBytesWriten);
     disconnect(m_serialPort, &QSerialPort::errorOccurred, this, &ProtobufSession::onSerialPortErrorOccured);
+
+    if(!isError()) {
+        setError(BackendError::SerialError, QStringLiteral("Serial connection lost: %1").arg(errorStr));
+    }
 
     stopSession();
 }
@@ -360,7 +375,12 @@ void ProtobufSession::writeToPort()
     } else if(!m_loader->isLoaded()) {
         // For some weird reason the plugin can be unloaded by connecting
         // multiple devices (although the docs say it shouldn't)
-        loadProtobufPlugin();
+        if(!loadProtobufPlugin()) {
+            qCCritical(LOG_SESSION) << "Failed to reload protobuf plugin during write";
+            setError(BackendError::UnknownError, QStringLiteral("Failed to reload protobuf plugin"));
+            stopSession();
+            return;
+        }
 #endif
     }
 

@@ -57,6 +57,7 @@ const QByteArray RegionData::encode() const
     size_t encodedSize;
 
     if(!pb_get_encoded_size(&encodedSize, &PB_Region_msg, &m_message)) {
+        qWarning() << "Failed to calculate encoded region data size";
         return ret;
     }
 
@@ -64,6 +65,7 @@ const QByteArray RegionData::encode() const
     auto stream = pb_ostream_from_buffer((pb_byte_t*)ret.data(), ret.size());
 
     if(!pb_encode(&stream, &PB_Region_msg, &m_message)) {
+       qWarning() << "Failed to encode region data";
        ret.clear();
     }
 

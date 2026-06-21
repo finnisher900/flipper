@@ -119,6 +119,7 @@ const ScreenFrame &ScreenStreamer::screenFrame() const
 void ScreenStreamer::start()
 {
     if(!m_device) {
+        qCWarning(CATEGORY_SCREEN) << "Cannot start screen streaming: no device connected";
         return;
     } else if(m_streamState != StreamState::Stopped) {
         qCDebug(CATEGORY_SCREEN) << "Screen streaming is already running";

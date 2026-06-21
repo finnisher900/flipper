@@ -9,10 +9,15 @@
 Q_DECLARE_LOGGING_CATEGORY(CATEGORY_DEBUG)
 
 RegionInfo::RegionInfo():
-    m_isValid(false)
+    m_isValid(false),
+    m_isError(false),
+    m_errorCode(0)
 {}
 
-RegionInfo::RegionInfo(const QByteArray &text)
+RegionInfo::RegionInfo(const QByteArray &text):
+    m_isValid(false),
+    m_isError(false),
+    m_errorCode(0)
 {
     const auto doc = QJsonDocument::fromJson(text);
 

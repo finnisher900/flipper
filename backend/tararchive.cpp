@@ -156,6 +156,14 @@ void TarArchive::readTarFile()
             }
         }
 
+        const auto storedChecksum = strtoul(header.checksum, nullptr, 8);
+        const auto computedChecksum = calculateChecksum(&header);
+
+        if(storedChecksum != computedChecksum) {
+            setError(BackendError::DataError, QStringLiteral("Archive header checksum mismatch"));
+            return;
+        }
+
         const auto fileSize = strtol(header.size, nullptr, 8);
         const auto fileName = QString(header.name);
 
@@ -177,7 +185,10 @@ void TarArchive::readTarFile()
 
         // Blocks are always padded to BLOCK_SIZE
         const auto padding = fileSize % BLOCK_SIZE ? BLOCK_SIZE - (fileSize % BLOCK_SIZE) : 0;
-        m_tarFile->skip(fileSize + padding);
+        if(!m_tarFile->skip(fileSize + padding)) {
+            setError(BackendError::DataError, QStringLiteral("Failed to skip file data in archive"));
+            return;
+        }
 
     } while(m_tarFile->bytesAvailable());
 }
@@ -247,7 +258,11 @@ void TarArchive::assembleTarFile(const QDir &inputDir)
             // Blocks are always padded to BLOCK_SIZE
             const auto padding = BLOCK_SIZE - (fileInfo.size() % BLOCK_SIZE);
             if(padding) {
-                m_tarFile->write(QByteArray(padding, 0));
+                const QByteArray paddingData(padding, 0);
+                if(m_tarFile->write(paddingData) != paddingData.size()) {
+                    setError(BackendError::DiskError, QStringLiteral("Failed to write padding: %1").arg(m_tarFile->errorString()));
+                    break;
+                }
             }
         }
     }
