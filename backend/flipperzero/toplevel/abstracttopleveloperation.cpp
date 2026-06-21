@@ -56,3 +56,14 @@ void AbstractTopLevelOperation::onSubOperationError(AbstractOperation *operation
     // Default implementation. Ignoring the operation error here, as we need to provide a respective top-level error instead
     finishWithError(BackendError::OperationError, operation->errorString());
 }
+
+void AbstractTopLevelOperation::startMinimumOperationTimer()
+{
+    m_elapsed.start();
+}
+
+void AbstractTopLevelOperation::waitMinimumOperationTime()
+{
+    const auto delay = qMax<qint64>(MINIMUM_OPERATION_TIME_MS - m_elapsed.elapsed(), 0);
+    QTimer::singleShot(delay, this, &AbstractTopLevelOperation::advanceOperationState);
+}

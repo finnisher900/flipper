@@ -1,8 +1,6 @@
 #include "gzipcompressor.h"
 
-#include <QtConcurrent/QtConcurrentRun>
 #include <QLoggingCategory>
-#include <QFutureWatcher>
 #include <QIODevice>
 #include <QDebug>
 
@@ -13,50 +11,10 @@ Q_DECLARE_LOGGING_CATEGORY(LOG_UNZIP)
 #define CHUNK_SIZE 1024
 
 GZipCompressor::GZipCompressor(QIODevice *in, QIODevice *out, QObject *parent):
-    QObject(parent),
-    m_in(in),
-    m_out(out),
-    m_progress(0)
-{
-    if(!m_in->open(QIODevice::ReadOnly)) {
-        setError(BackendError::DiskError, m_in->errorString());
-        return;
+    AbstractGZipProcessor(in, out, parent)
+{}
 
-    } else if(!m_out->open(QIODevice::WriteOnly)) {
-        setError(BackendError::DiskError, m_out->errorString());
-        return;
-    }
-
-    auto *watcher = new QFutureWatcher<void>(this);
-
-    connect(watcher, &QFutureWatcherBase::finished, this, [=]() {
-        qCDebug(LOG_UNZIP).noquote() << "Compression finished:" << errorString();
-        watcher->deleteLater();
-        emit finished();
-    });
-#if QT_VERSION < 0x060000
-    watcher->setFuture(QtConcurrent::run(this, &GZipCompressor::doCompress));
-#else
-    watcher->setFuture(QtConcurrent::run(&GZipCompressor::doCompress, this));
-#endif
-}
-
-double GZipCompressor::progress() const
-{
-    return m_progress;
-}
-
-void GZipCompressor::setProgress(double progress)
-{
-    if(qFuzzyCompare(m_progress, progress)) {
-        return;
-    }
-
-    m_progress = progress;
-    emit progressChanged();
-}
-
-void GZipCompressor::doCompress()
+void GZipCompressor::doProcess()
 {
     const auto totalSize = m_in->bytesAvailable();
 
@@ -108,10 +66,4 @@ void GZipCompressor::doCompress()
 
     deflateEnd(&stream);
     closeFiles();
-}
-
-void GZipCompressor::closeFiles()
-{
-    m_in->close();
-    m_out->close();
 }

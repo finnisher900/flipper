@@ -1,32 +1,14 @@
 #pragma once
 
-#include <QObject>
+#include "abstractgzipprocessor.h"
 
-#include "failable.h"
-
-class QIODevice;
-
-class GZipCompressor : public QObject, public Failable
+class GZipCompressor : public AbstractGZipProcessor
 {
     Q_OBJECT
 
 public:
     GZipCompressor(QIODevice *in, QIODevice *out, QObject *parent = nullptr);
 
-    double progress() const;
-
-signals:
-    void finished();
-    void progressChanged();
-
-private:
-    void setProgress(double progress);
-    void doCompress();
-    void closeFiles();
-
-    QIODevice *m_in;
-    QIODevice *m_out;
-
-    double m_progress;
+protected:
+    void doProcess() override;
 };
-

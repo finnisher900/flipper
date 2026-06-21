@@ -9,6 +9,7 @@ CONFIG += c++11
 include(../qflipper_common.pri)
 
 SOURCES += \
+    abstractgzipprocessor.cpp \
     abstractoperation.cpp \
     abstractoperationhelper.cpp \
     abstractoperationrunner.cpp \
@@ -69,6 +70,7 @@ SOURCES += \
     flipperzero/recoveryinterface.cpp \
     flipperzero/rpc/systemupdateoperation.cpp \
     flipperzero/screenstreamer.cpp \
+    flipperzero/toplevel/abstractfirmwareoperation.cpp \
     flipperzero/toplevel/abstracttopleveloperation.cpp \
     flipperzero/toplevel/factoryresetoperation.cpp \
     flipperzero/toplevel/firmwareinstalloperation.cpp \
@@ -112,6 +114,7 @@ SOURCES += \
     versioninfo.cpp
 
 HEADERS += \
+    abstractgzipprocessor.h \
     abstractoperation.h \
     abstractoperationhelper.h \
     abstractoperationrunner.h \
@@ -181,6 +184,7 @@ HEADERS += \
     flipperzero/recoveryinterface.h \
     flipperzero/rpc/systemupdateoperation.h \
     flipperzero/screenstreamer.h \
+    flipperzero/toplevel/abstractfirmwareoperation.h \
     flipperzero/toplevel/abstracttopleveloperation.h \
     flipperzero/toplevel/factoryresetoperation.h \
     flipperzero/toplevel/firmwareinstalloperation.h \

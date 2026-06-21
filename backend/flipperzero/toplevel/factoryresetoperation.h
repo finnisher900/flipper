@@ -1,7 +1,5 @@
 #pragma once
 
-#include <QElapsedTimer>
-
 #include "abstracttopleveloperation.h"
 
 namespace Flipper {
@@ -27,10 +25,8 @@ private slots:
 
 private:
    void resetDevice();
-   void wait();
 
    UtilityInterface *m_utility;
-   QElapsedTimer m_elapsed;
 };
 
 }

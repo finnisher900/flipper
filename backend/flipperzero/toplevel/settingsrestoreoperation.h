@@ -1,7 +1,6 @@
 #pragma once
 
 #include <QUrl>
-#include <QElapsedTimer>
 
 #include "abstracttopleveloperation.h"
 
@@ -29,14 +28,12 @@ private slots:
 
 private:
     void restoreBackup();
-    void wait();
     void restartDevice();
 
     void onSubOperationError(AbstractOperation *operation) override;
 
     UtilityInterface *m_utility;
     QUrl m_backupUrl;
-    QElapsedTimer m_elapsed;
 };
 
 }

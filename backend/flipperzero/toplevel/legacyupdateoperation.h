@@ -1,21 +1,13 @@
 #pragma once
 
-#include "abstracttopleveloperation.h"
+#include "abstractfirmwareoperation.h"
 
-#include <QMap>
-#include <QFile>
 #include <QUrl>
-
-#include "flipperupdates.h"
 
 namespace Flipper {
 namespace Zero {
 
-class FirmwareHelper;
-class UtilityInterface;
-class RecoveryInterface;
-
-class LegacyUpdateOperation : public AbstractTopLevelOperation
+class LegacyUpdateOperation : public AbstractFirmwareOperation
 {
     Q_OBJECT
 
@@ -42,30 +34,17 @@ private slots:
     void nextStateLogic() override;
 
 private:
-    void fetchFirmware();
     void saveBackup();
     void startRecovery();
-    void setBootMode();
-    void downloadRadioFirmware();
-    void downloadFirmware();
-    void correctOptionBytes();
     void exitRecovery();
-    void downloadAssets();
-    void provisionRegion();
     void restoreBackup();
     void restartDevice();
 
     void onSubOperationError(AbstractOperation *operation) override;
 
-    RecoveryInterface *m_recovery;
-    UtilityInterface *m_utility;
-    FirmwareHelper *m_helper;
-
-    Updates::VersionInfo m_versionInfo;
     bool m_skipBackup;
     QUrl m_backupUrl;
 };
 
 }
 }
-
