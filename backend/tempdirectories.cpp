@@ -1,6 +1,7 @@
 #include "tempdirectories.h"
 
 #include <QFile>
+#include <QDebug>
 #include <QDateTime>
 #include <QTemporaryFile>
 
@@ -28,6 +29,10 @@ QDir TempDirectories::subdir(const QString &subdirName) const
         success = subdir.mkdir(subdirName) && subdir.cd(subdirName);
     } else {
         success = subdir.cd(subdirName);
+    }
+
+    if(!success) {
+        qWarning() << "Failed to create or enter subdirectory:" << subdirName;
     }
 
     return success ? subdir : QDir();

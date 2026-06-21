@@ -313,6 +313,7 @@ void FileManager::setNewDirectoryIndex(int newIndex)
 void FileManager::listCurrentPath()
 {
     if(m_device.isNull()) {
+        qCWarning(LOG_FILEMGR) << "Cannot list path: device is not connected";
         return;
 
     } else if(isRoot()) {

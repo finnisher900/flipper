@@ -42,7 +42,10 @@ bool RemoteFileFetcher::fetch(const QString &remoteUrl, QIODevice *outputFile)
     }
 
     const auto onReplyReadyRead = [=]() {
-        outputFile->write(reply->readAll());
+        const auto data = reply->readAll();
+        if(outputFile->write(data) != data.size()) {
+            qCWarning(CATEGORY_DEBUG) << "Failed to write downloaded data to file:" << outputFile->errorString();
+        }
     };
 
     connect(reply, &QNetworkReply::finished, this, [=]() {

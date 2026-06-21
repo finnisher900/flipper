@@ -177,7 +177,9 @@ void AssetsDownloadOperation::readDeviceManifest()
     auto *operation = rpc()->storageRead(QByteArrayLiteral("/ext/Manifest"), buf);
 
     connect(operation, &AbstractOperation::finished, this, [=]() {
-        if(!operation->isError()) {
+        if(operation->isError()) {
+            qCDebug(CATEGORY_ASSETS) << "Failed to read device manifest:" << operation->errorString();
+        } else {
             buf->open(QIODevice::ReadOnly);
             const auto test = buf->readAll();
             m_deviceManifest = AssetManifest(test);
@@ -253,6 +255,7 @@ void AssetsDownloadOperation::deleteFiles()
     if(m_deleteList.isEmpty()) {
         qCDebug(CATEGORY_ASSETS) << "No files to delete, skipping to write";
         advanceOperationState();
+        return;
     }
 
     deviceState()->setStatusString(tr("Deleting unneeded files..."));
@@ -283,6 +286,7 @@ void AssetsDownloadOperation::writeFiles()
     if(m_writeList.isEmpty()) {
         qCDebug(CATEGORY_ASSETS) << "No files to write, skipping to the end";
         advanceOperationState();
+        return;
     }
 
     deviceState()->setStatusString(tr("Installing databases..."));

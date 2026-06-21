@@ -1,5 +1,7 @@
 #include "mainrequest.h"
 
+#include <QDebug>
+
 #include "pb_encode.h"
 
 MainRequest::MainRequest(uint32_t id, pb_size_t tag, bool hasNext):
@@ -12,6 +14,7 @@ const QByteArray MainRequest::encode() const
     pb_ostream_t s = PB_OSTREAM_SIZING;
 
     if(!pb_encode_ex(&s, &PB_Main_msg, &m_message, PB_ENCODE_DELIMITED)) {
+        qWarning() << "Failed to calculate encoded message size";
         return ret;
     }
 
@@ -19,6 +22,7 @@ const QByteArray MainRequest::encode() const
     s = pb_ostream_from_buffer((pb_byte_t*)ret.data(), ret.size());
 
     if(!pb_encode_ex(&s, &PB_Main_msg, &m_message, PB_ENCODE_DELIMITED)) {
+       qWarning() << "Failed to encode protobuf message";
        ret.clear();
     }
 
