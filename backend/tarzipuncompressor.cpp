@@ -1,6 +1,7 @@
 #include "tarzipuncompressor.h"
 
 #include <QDebug>
+#include <QFileInfo>
 #include <QFutureWatcher>
 #include <QtConcurrent/QtConcurrentRun>
 
@@ -31,13 +32,22 @@ void TarZipUncompressor::onArchiveReady()
 void TarZipUncompressor::extractFiles()
 {
     const auto fileInfos = m_tarZipArchive->archiveIndex()->root()->toPreOrderList();
+    const auto canonicalTargetDir = m_targetDir.canonicalPath();
 
     for(const auto &fileInfo : fileInfos) {
         const auto &absolutePath = fileInfo.absolutePath;
 
         if(absolutePath.isEmpty()) {
             continue;
-        } else if(fileInfo.type == FileNode::Type::Directory) {
+        }
+
+        const auto resolvedPath = QFileInfo(m_targetDir.absoluteFilePath(absolutePath)).absoluteFilePath();
+        if(!resolvedPath.startsWith(canonicalTargetDir + QLatin1Char('/'))) {
+            setError(BackendError::DataError, QStringLiteral("Path traversal detected in archive entry: %1").arg(absolutePath));
+            break;
+        }
+
+        if(fileInfo.type == FileNode::Type::Directory) {
             m_targetDir.mkpath(absolutePath);
         } else if(!extractFile(absolutePath, m_targetDir.absoluteFilePath(absolutePath))) {
             break;

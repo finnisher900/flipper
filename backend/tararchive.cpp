@@ -159,6 +159,11 @@ void TarArchive::readTarFile()
         const auto fileSize = strtol(header.size, nullptr, 8);
         const auto fileName = QString(header.name);
 
+        if(fileName.contains(QStringLiteral("../"))) {
+            setError(BackendError::DataError, QStringLiteral("Path traversal detected in archive entry: %1").arg(fileName));
+            return;
+        }
+
         if(header.typeflag == '0') {
             FileInfo data;
 
