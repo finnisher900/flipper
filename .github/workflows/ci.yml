@@ -30,7 +30,7 @@ jobs:
           cache-to: type=gha,mode=max
 
       - name: Build application in docker
-        run: docker run --rm --privileged -v $(pwd):/project qflipper-build:latest /project/build_linux.sh
+        run: docker run --rm -v $(pwd):/project qflipper-build:latest /project/build_linux.sh
 
       - name: Publish application
         uses: actions/upload-artifact@v4

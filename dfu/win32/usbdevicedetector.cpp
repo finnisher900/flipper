@@ -199,7 +199,7 @@ USBDeviceInfo USBDeviceDetector::parseInstanceID(const char *buf)
     unsigned int vid, pid;
     char serialbuf[1024];
 
-    sscanf_s(buf, "USB\\VID_%04X&PID_%04X\\%s", &vid, &pid, serialbuf, (unsigned int)strlen(buf));
+    sscanf_s(buf, "USB\\VID_%04X&PID_%04X\\%s", &vid, &pid, serialbuf, (unsigned int)sizeof(serialbuf));
     return USBDeviceInfo(vid, pid).withSerialNumber(serialbuf);
 }
 

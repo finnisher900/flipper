@@ -3,6 +3,8 @@
 #include <QNetworkAccessManager>
 #include <QCryptographicHash>
 #include <QNetworkReply>
+#include <QNetworkRequest>
+#include <QSslConfiguration>
 
 #include "debug.h"
 
@@ -32,7 +34,12 @@ bool RemoteFileFetcher::fetch(const QString &remoteUrl, QIODevice *outputFile)
         return false;
     }
 
-    auto *reply = m_manager->get(QNetworkRequest(remoteUrl));
+    QNetworkRequest request(remoteUrl);
+    auto sslConfig = QSslConfiguration::defaultConfiguration();
+    sslConfig.setProtocol(QSsl::TlsV1_2OrLater);
+    request.setSslConfiguration(sslConfig);
+
+    auto *reply = m_manager->get(request);
 
     if(reply->error() != QNetworkReply::NoError) {
         setError(BackendError::InternetError, QStringLiteral("Network error: %1").arg(reply->errorString()));
